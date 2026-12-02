@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday! 🎂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #f9c6d6;
+    --rose: #e8567f;
+    --blush: #fff3f7;
+    --plum: #4a1e36;
+    --gold: #f2b544;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--pink);
+    color: var(--plum);
+    font-family: "DM Sans", system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    overflow-x: hidden;
+  }
+  main { width: 100%; max-width: 560px; text-align: center; }
+  h1 {
+    font-family: "Caprasimo", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 11vw, 4.6rem);
+    line-height: 1.05;
+    color: var(--rose);
+    text-shadow: 3px 3px 0 var(--blush);
+  }
+  .name { display: block; color: var(--plum); }
+  .sub { margin-top: 14px; font-size: clamp(1rem, 4vw, 1.2rem); }
+
+  /* Gift */
+  .gift-btn {
+    all: unset;
+    cursor: pointer;
+    display: inline-block;
+    margin-top: 44px;
+    padding: 20px;
+    border-radius: 24px;
+  }
+  .gift-btn:focus-visible { outline: 3px solid var(--plum); outline-offset: 4px; }
+  .gift { position: relative; width: 170px; height: 170px; margin: 0 auto; }
+  .box, .lid { position: absolute; left: 50%; transform: translateX(-50%); background: var(--rose); }
+  .box { bottom: 0; width: 140px; height: 105px; border-radius: 0 0 10px 10px; }
+  .lid {
+    bottom: 100px; width: 170px; height: 42px; border-radius: 10px;
+    background: #d9436d;
+    transition: transform .7s cubic-bezier(.3,1.4,.5,1);
+    transform-origin: left bottom;
+  }
+  .box::after, .lid::after {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 26px; margin-left: -13px; background: var(--gold);
+  }
+  .bow {
+    position: absolute; left: 50%; bottom: 140px; width: 70px; height: 34px;
+    transform: translateX(-50%); transition: transform .7s cubic-bezier(.3,1.4,.5,1);
+  }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: 0; width: 34px; height: 34px;
+    border: 7px solid var(--gold); border-radius: 50% 50% 50% 0;
+  }
+  .bow::before { left: 0; transform: rotate(-45deg) ; border-radius: 50% 50% 0 50%; }
+  .bow::after { right: 0; transform: rotate(45deg); border-radius: 50% 50% 50% 0; }
+  .hint { margin-top: 6px; font-weight: 500; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-4deg) } 75% { transform: rotate(4deg) } }
+  .gift-btn:not([aria-expanded="true"]) .gift { animation: wiggle 1.6s ease-in-out 1s 3; }
+  .gift-btn[aria-expanded="true"] .lid { transform: translate(-30%, -50px) rotate(-18deg); }
+  .gift-btn[aria-expanded="true"] .bow { transform: translate(40px, -62px) rotate(-18deg); }
+  .gift-btn[aria-expanded="true"] .hint { visibility: hidden; }
+
+  /* Message card */
+  .card {
+    background: var(--blush);
+    border-radius: 28px;
+    padding: clamp(24px, 6vw, 40px);
+    margin-top: 28px;
+    box-shadow: 0 10px 0 rgba(232, 86, 127, .25);
+    display: none;
+    text-align: left;
+  }
+  .card.show { display: block; animation: pop .6s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes pop { from { transform: scale(.85); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  .card h2 { font-family: "Caprasimo", Georgia, serif; font-weight: 400; font-size: 1.6rem; color: var(--rose); margin-bottom: 10px; }
+  .card p + p { margin-top: 12px; }
+  .sign { margin-top: 20px; font-weight: 500; }
+
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main>
+  <h1>Happy Birthday <span class="name" id="name">Hope</span></h1>
+  <p class="sub">Someone made you a little something.</p>
+
+  <button class="gift-btn" id="giftBtn" aria-expanded="false" aria-controls="card">
+    <div class="gift" aria-hidden="true">
+      <div class="box"></div>
+      <div class="lid"></div>
+      <div class="bow"></div>
+    </div>
+    <div class="hint">Tap to open your gift</div>
+  </button>
+
+  <section class="card" id="card" aria-live="polite">
+    <h2 id="cardTitle">Today is all about you 🎉</h2>
+    <div id="message"></div>
+    <p class="sign" id="sign"></p>
+  </section>
+</main>
+
+<script>
+  // ✏️ CUSTOMIZE HERE ---------------------------------------------
+  const CONFIG = {
+    name: "Hope",              // her/his name (or use ?name=Amina in the URL)
+    from: "With love, Liamba",   // who it's from
+    message: [
+      "Happy Birthday! I hope your day is filled with laughter, good food, and everyone you love.",
+      "Thank you for being exactly who you are. You make the world around you brighter.",
+      "May this new year bring you joy, peace, and every dream you've been holding on to. Enjoy every moment. You deserve it all!"
+    ]
+  };
+  // ----------------------------------------------------------------
+
+  const params = new URLSearchParams(location.search);
+  const name = (params.get("name") || CONFIG.name).slice(0, 40);
+  const from = (params.get("from") ? "With love, " + params.get("from") : CONFIG.from).slice(0, 60);
+
+  document.getElementById("name").textContent = name + "!";
+  document.title = "Happy Birthday, " + name + "! 🎂";
+  document.getElementById("sign").textContent = from;
+  const msgBox = document.getElementById("message");
+  CONFIG.message.forEach(t => { const p = document.createElement("p"); p.textContent = t; msgBox.appendChild(p); });
+
+  // Confetti
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  let pieces = [], running = false;
+  const colors = ["#e8567f", "#f2b544", "#fff3f7", "#4a1e36", "#ff8fb1"];
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  addEventListener("resize", resize); resize();
+
+  function burst() {
+    for (let i = 0; i < 140; i++) {
+      pieces.push({
+        x: innerWidth / 2, y: innerHeight * 0.45,
+        vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4,
+        s: Math.random() * 8 + 5, r: Math.random() * 6,
+        vr: (Math.random() - 0.5) * 0.4,
+        c: colors[(Math.random() * colors.length) | 0]
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+    });
+    pieces = pieces.filter(p => p.y < canvas.height + 20);
+    if (pieces.length) requestAnimationFrame(tick); else running = false;
+  }
+
+  const btn = document.getElementById("giftBtn");
+  const card = document.getElementById("card");
+  btn.addEventListener("click", () => {
+    if (btn.getAttribute("aria-expanded") === "true") { burst(); return; }
+    btn.setAttribute("aria-expanded", "true");
+    card.classList.add("show");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) burst();
+    setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+  });
+</script>
+</body>
+</html>
